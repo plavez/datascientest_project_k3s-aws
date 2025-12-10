@@ -1,0 +1,27 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+write_files:
+  - path: /var/log/k3s-install.log
+    content: ""
+    owner: root:root
+    permissions: "0644"
+
+runcmd:
+  - |
+    echo "[INFO] Installing k3s server" >> /var/log/k3s-install.log 2>&1
+    curl -sfL https://get.k3s.io | \
+      INSTALL_K3S_VERSION="${K3S_VERSION}" \
+      INSTALL_K3S_EXEC="server --disable traefik" \
+      K3S_TOKEN="${CLUSTER_TOKEN}" \
+      sh - >> /var/log/k3s-install.log 2>&1
+
+  - |
+    if [ -f /etc/rancher/k3s/k3s.yaml ]; then
+      echo "[INFO] Copying kubeconfig" >> /var/log/k3s-install.log 2>&1
+      cp /etc/rancher/k3s/k3s.yaml /home/ubuntu/kubeconfig
+      chown ubuntu:ubuntu /home/ubuntu/kubeconfig
+    else
+      echo "[ERROR] /etc/rancher/k3s/k3s.yaml not found" >> /var/log/k3s-install.log 2>&1
+    fi
