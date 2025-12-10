@@ -53,6 +53,8 @@ variable "disk_size" {
 #   default     = false
 # }
 
+####
+
 variable "k3s_version" {
   description = "Version of k3s to install"
   type        = string
